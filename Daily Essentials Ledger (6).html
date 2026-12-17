@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0284c7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Daily Essentials Ledger — Water & Milk Tracker</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14C32 14 20 28 20 37a12 12 0 0 0 24 0c0-9-12-23-12-23z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background: linear-gradient(155deg, #e0f2fe 0%, #f0f9ff 30%, #f8fafc 60%, #d1fae5 100%);
+            min-height: 100vh;
+        }
+        /* Hide number input spin buttons for cleaner mobile UI */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* Smooth custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 3px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.08);
+        }
+        .water-gradient-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f0f9ff 60%, #e0f2fe 100%);
+            border: 1px solid #bae6fd;
+            box-shadow: 0 12px 28px -10px rgba(2, 132, 199, 0.18);
+        }
+        .milk-gradient-card {
+            background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 60%, #d1fae5 100%);
+            border: 1px solid #a7f3d0;
+            box-shadow: 0 12px 28px -10px rgba(5, 150, 105, 0.18);
+        }
+        .aurora-banner {
+            background: linear-gradient(125deg, #0284c7 0%, #2563eb 48%, #059669 100%);
+            box-shadow: 0 16px 32px -12px rgba(37, 99, 235, 0.35);
+        }
+        /* Make overlaid native month picker cleanly tappable over custom label */
+        .month-overlay-input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        @keyframes pulseSlow {
+            0%, 100% { transform: scale(1); opacity: 0.35; }
+            50% { transform: scale(1.08); opacity: 0.55; }
+        }
+        .animate-blob {
+            animation: pulseSlow 7s ease-in-out infinite;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.96); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-sky-200">
+
+    <!-- ==================== AUTHENTICATION SCREEN ==================== -->
+    <div id="authScreen" class="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        <!-- Decorative Ambient Gradient Blobs -->
+        <div class="absolute -top-24 -left-24 w-72 h-72 bg-sky-300 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-blob pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-emerald-300 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-blob pointer-events-none" style="animation-delay: 2.5s;"></div>
+
+        <div class="w-full max-w-md glass-card rounded-3xl shadow-2xl shadow-sky-900/10 overflow-hidden relative z-10 animate-pop">
+            <!-- Top Gradient Hero Header -->
+            <div class="bg-gradient-to-br from-sky-600 via-blue-600 to-emerald-600 p-7 text-white text-center relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-8 opacity-15 text-8xl rotate-12 pointer-events-none">
+                    <i class="fa-solid fa-droplet"></i>
+                </div>
+                <div class="absolute -left-6 -top-8 opacity-15 text-7xl -rotate-12 pointer-events-none">
+                    <i class="fa-solid fa-bottle-droplet"></i>
+                </div>
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md mb-3 shadow-lg border border-white/30">
+                    <i class="fa-solid fa-droplet text-3xl text-white"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight">Daily Essentials Ledger</h1>
+                <p class="text-sky-100 text-xs mt-1.5 font-medium">Smart Water Can & Milk Delivery Tracker</p>
+
+                <!-- Feature Highlights Pills -->
+                <div class="flex flex-wrap items-center justify-center gap-1.5 mt-4">
+                    <span class="text-[10px] font-semibold bg-white/15 px-2.5 py-1 rounded-full border border-white/20">
+                        <i class="fa-solid fa-bolt text-amber-300 mr-1"></i>1-Tap Daily Log
+                    </span>
+                    <span class="text-[10px] font-semibold bg-white/15 px-2.5 py-1 rounded-full border border-white/20">
+                        <i class="fa-brands fa-whatsapp text-emerald-300 mr-1"></i>Auto Bill Share
+                    </span>
+                    <span class="text-[10px] font-semibold bg-white/15 px-2.5 py-1 rounded-full border border-white/20">
+                        <i class="fa-solid fa-cloud text-sky-200 mr-1"></i>Free Cloud Sync
+                    </span>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- Alert Banner for Auth Errors / Success -->
+                <div id="authAlertBox" class="hidden rounded-xl p-3.5 text-xs font-medium flex items-start gap-2.5">
+                    <i id="authAlertIcon" class="fa-solid fa-circle-exclamation mt-0.5 text-sm shrink-0"></i>
+                    <span id="authAlertText" class="leading-relaxed"></span>
+                </div>
+
+                <!-- 1-Tap Google Sign-In (Android Account Picker / Popup) -->
+                <div>
+                    <button id="googleSignInBtn" type="button" class="w-full py-3.5 px-4 bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 font-bold text-sm rounded-2xl border-2 border-slate-200 hover:border-sky-300 shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-3">
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                        </svg>
+                        <span>Continue with Google</span>
+                    </button>
+                    <p class="text-[11px] text-slate-400 text-center mt-1.5">1-tap sign in using your phone's Gmail account</p>
+                </div>
+
+                <!-- Divider -->
+                <div class="relative flex py-0.5 items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink mx-3 text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Or with Email</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <!-- Email & Password Form -->
+                <form id="emailPasswordForm" class="space-y-3.5">
+                    <div>
+                        <label for="emailInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Email Address</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-envelope"></i>
+                            </span>
+                            <input type="email" id="emailInput" placeholder="you@gmail.com" autocomplete="email" required
+                                class="w-full bg-slate-50/90 border border-slate-200 text-slate-900 font-semibold text-sm rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="passwordInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Password</label>
+                            <button type="button" id="forgotPasswordBtn" class="text-[11px] font-bold text-sky-600 hover:underline">Forgot password?</button>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-key"></i>
+                            </span>
+                            <input type="password" id="passwordInput" placeholder="Minimum 6 characters" minlength="6" autocomplete="current-password" required
+                                class="w-full bg-slate-50/90 border border-slate-200 text-slate-900 font-semibold text-sm rounded-xl pl-10 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition-all">
+                            <button type="button" id="togglePasswordVisibility" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600" aria-label="Toggle password visibility">
+                                <i class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="emailSubmitBtn" class="w-full py-3.5 px-4 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-lg shadow-sky-600/25 transition-all flex items-center justify-center gap-2">
+                        <span id="emailSubmitText">Sign In with Email</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                    <div class="text-center pt-1">
+                        <span id="authModePrompt" class="text-xs text-slate-500">New user?</span>
+                        <button type="button" id="toggleAuthModeBtn" class="text-xs font-bold text-sky-600 hover:underline ml-1">Create a free account</button>
+                    </div>
+                </form>
+
+                <!-- Guest / Local Device Fallback -->
+                <div class="pt-1 border-t border-slate-100">
+                    <button id="guestLoginBtn" type="button" class="w-full py-2.5 px-4 bg-slate-100/80 hover:bg-slate-200/80 text-slate-600 font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-user-shield text-slate-500"></i>
+                        <span>Continue on This Device Only (Guest)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-5 text-center font-medium">100% Free • Private Cloud Ledger • Installable App</p>
+    </div>
+
+    <!-- ==================== MAIN TRACKER APPLICATION ==================== -->
+    <div id="mainAppScreen" class="hidden pb-24">
+        <!-- Sticky Top Header -->
+        <header class="bg-white/90 backdrop-blur-xl border-b border-sky-100 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-3xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 via-blue-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-sky-500/25 shrink-0">
+                        <i class="fa-solid fa-droplet text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-sm sm:text-base font-extrabold bg-gradient-to-r from-sky-700 to-emerald-700 bg-clip-text text-transparent leading-tight tracking-tight truncate">Essentials Ledger</h1>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                            <span id="syncText" class="text-[11px] text-slate-500 font-semibold truncate">Synced</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <!-- Spacious, Crisp Month & Year Selector -->
+                    <div class="flex items-center bg-sky-50 rounded-xl p-1 border border-sky-200 shadow-2xs">
+                        <button id="prevMonthBtn" type="button" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white active:scale-95 text-sky-700 transition-all" title="Previous Month">
+                            <i class="fa-solid fa-chevron-left text-xs"></i>
+                        </button>
+                        <div class="relative px-2.5 py-1 flex items-center gap-1.5 rounded-lg hover:bg-white/80 transition-colors">
+                            <i class="fa-regular fa-calendar text-sky-600 text-xs"></i>
+                            <span id="monthDisplayLabel" class="text-xs font-extrabold text-slate-800 whitespace-nowrap tracking-tight">Dec 2026</span>
+                            <input type="month" id="monthPicker" class="month-overlay-input" aria-label="Select Month and Year">
+                        </div>
+                        <button id="nextMonthBtn" type="button" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white active:scale-95 text-sky-700 transition-all" title="Next Month">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Profile / Settings Button -->
+                    <button id="openProfileBtn" type="button" class="flex items-center gap-1.5 pl-2.5 pr-2.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 active:scale-95 text-white shadow-sm shadow-sky-500/20 transition-all" title="Account & Settings">
+                        <i class="fa-solid fa-circle-user text-sm"></i>
+                        <span id="headerUserLabel" class="text-xs font-bold max-w-[60px] truncate hidden sm:inline">Account</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+
+            <!-- Personalized Welcome Banner -->
+            <section class="aurora-banner rounded-3xl p-5 text-white flex items-center justify-between gap-3 relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+                <div class="absolute -right-3 -bottom-6 opacity-15 text-7xl pointer-events-none">
+                    <i class="fa-solid fa-hand-sparkles"></i>
+                </div>
+                <div class="min-w-0 relative z-10">
+                    <p id="welcomeGreeting" class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100">Welcome back</p>
+                    <h2 id="welcomeUserHeadline" class="text-xl font-extrabold tracking-tight truncate mt-0.5">Hi User! 👋</h2>
+                    <p id="welcomeSubtext" class="text-xs text-sky-100/95 mt-1 font-medium">Keep your daily water & milk deliveries on track.</p>
+                </div>
+                <button id="jumpToTodayBtn" type="button" class="shrink-0 relative z-10 bg-white text-sky-700 hover:bg-sky-50 active:scale-95 text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-day text-sky-600"></i>
+                    <span>Today</span>
+                </button>
+            </section>
+
+            <!-- Guest Account Upgrade Warning Banner (Visible only in Guest Mode) -->
+            <div id="guestUpgradeBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-start gap-2.5">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+                    <div>
+                        <p class="text-xs font-bold text-amber-900">Guest Mode (Device Only)</p>
+                        <p class="text-[11px] text-amber-700 leading-snug">Link your Google account so your data never gets lost if browser cache clears.</p>
+                    </div>
+                </div>
+                <button id="linkGoogleAccountBtn" class="shrink-0 px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors">
+                    Link Google
+                </button>
+            </div>
+
+            <!-- Pinned Today's 1-Tap & Manual Quick-Log Card -->
+            <section class="glass-card rounded-3xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 animate-pulse"></span>
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Today's Entry</h3>
+                        <span id="todayQuickDateBadge" class="text-[11px] font-extrabold bg-gradient-to-r from-sky-500 to-blue-600 text-white px-2.5 py-0.5 rounded-full shadow-2xs"></span>
+                    </div>
+                    <span class="text-[11px] text-slate-400 font-semibold">Type or tap + / −</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Today Water Quick Control (Manual Input + Steppers + Presets) -->
+                    <div class="bg-gradient-to-br from-sky-50 to-blue-100/70 border border-sky-200 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-sky-900 flex items-center gap-1.5">
+                                <span class="w-6 h-6 rounded-lg bg-sky-500 text-white flex items-center justify-center shadow-2xs">
+                                    <i class="fa-solid fa-bottle-water text-[11px]"></i>
+                                </span>
+                                <span>Water Cans</span>
+                            </span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" data-quick-water="1" class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-white hover:bg-sky-500 hover:text-white text-sky-700 border border-sky-200 transition-colors">1</button>
+                                <button type="button" data-quick-water="2" class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-white hover:bg-sky-500 hover:text-white text-sky-700 border border-sky-200 transition-colors">2</button>
+                                <button type="button" data-quick-water="3" class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-white hover:bg-sky-500 hover:text-white text-sky-700 border border-sky-200 transition-colors">3</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <button id="todayWaterMinus" type="button" class="w-10 h-10 rounded-xl bg-white border border-sky-200 text-sky-700 font-extrabold hover:bg-sky-100 active:scale-95 transition-all shadow-xs flex items-center justify-center">
+                                <i class="fa-solid fa-minus text-xs"></i>
+                            </button>
+                            <div class="flex-1 relative">
+                                <input type="number" id="todayWaterInput" min="0" step="1" inputmode="numeric" placeholder="0"
+                                    class="w-full h-10 bg-white border border-sky-200 rounded-xl text-center text-lg font-extrabold text-sky-900 focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all shadow-2xs">
+                            </div>
+                            <button id="todayWaterPlus" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-extrabold hover:from-sky-600 hover:to-blue-700 active:scale-95 transition-all shadow-md shadow-sky-500/25 flex items-center justify-center">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Today Milk Quick Control (Manual Input + Steppers + Presets) -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-teal-100/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
+                                <span class="w-6 h-6 rounded-lg bg-emerald-500 text-white flex items-center justify-center shadow-2xs">
+                                    <i class="fa-solid fa-bottle-droplet text-[11px]"></i>
+                                </span>
+                                <span>Milk (Liters)</span>
+                            </span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" data-quick-milk="0.5" class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-white hover:bg-emerald-500 hover:text-white text-emerald-700 border border-emerald-200 transition-colors">0.5L</button>
+                                <button type="button" data-quick-milk="1" class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-white hover:bg-emerald-500 hover:text-white text-emerald-700 border border-emerald-200 transition-colors">1L</button>
+                                <button type="button" data-quick-milk="1.5" class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-white hover:bg-emerald-500 hover:text-white text-emerald-700 border border-emerald-200 transition-colors">1.5L</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <button id="todayMilkMinus" type="button" class="w-10 h-10 rounded-xl bg-white border border-emerald-200 text-emerald-700 font-extrabold hover:bg-emerald-100 active:scale-95 transition-all shadow-xs flex items-center justify-center">
+                                <i class="fa-solid fa-minus text-xs"></i>
+                            </button>
+                            <div class="flex-1 relative">
+                                <input type="number" id="todayMilkInput" min="0" step="0.25" inputmode="decimal" placeholder="0"
+                                    class="w-full h-10 bg-white border border-emerald-200 rounded-xl text-center text-lg font-extrabold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all shadow-2xs">
+                            </div>
+                            <button id="todayMilkPlus" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-extrabold hover:from-emerald-600 hover:to-teal-700 active:scale-95 transition-all shadow-md shadow-emerald-500/25 flex items-center justify-center">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Separate Category Switcher Tabs (Water vs Milk) -->
+            <div class="grid grid-cols-2 gap-2 p-1.5 bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-sm">
+                <button id="tabWaterBtn" type="button" class="py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/25">
+                    <i class="fa-solid fa-bottle-water"></i>
+                    <span>Water Cans</span>
+                    <span id="tabWaterBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-white/25 text-white">0</span>
+                </button>
+                <button id="tabMilkBtn" type="button" class="py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-emerald-50/70">
+                    <i class="fa-solid fa-bottle-droplet"></i>
+                    <span>Milk Tracker</span>
+                    <span id="tabMilkBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">0 L</span>
+                </button>
+            </div>
+
+            <!-- ==================== WATER TAB PANEL ==================== -->
+            <section id="waterPanel" class="space-y-4 animate-pop">
+                <!-- Water Summary & Individual Paid / Advance Card -->
+                <div class="water-gradient-card rounded-3xl p-5 relative overflow-hidden">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100/80 px-2.5 py-1 rounded-full">
+                                <i class="fa-solid fa-droplet"></i> Water Cans Summary
+                            </span>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span id="totalWaterCans" class="text-4xl font-extrabold text-slate-900">0</span>
+                                <span class="text-xs font-bold text-sky-700">cans this month</span>
+                            </div>
+                        </div>
+                        <div class="text-right bg-white/80 backdrop-blur-xs px-3.5 py-2 rounded-2xl border border-sky-200/80 shadow-2xs">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 block">Water Bill</span>
+                            <span class="text-2xl font-extrabold text-sky-700">₹<span id="totalWaterBill">0</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Progress Bar -->
+                    <div class="mb-3.5">
+                        <div class="flex justify-between text-[11px] font-bold text-sky-800 mb-1">
+                            <span>Payment Progress</span>
+                            <span id="waterProgressPct">0% Paid</span>
+                        </div>
+                        <div class="w-full h-2 bg-sky-200/70 rounded-full overflow-hidden">
+                            <div id="waterProgressBar" class="h-full bg-gradient-to-r from-sky-500 to-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Water Rate & Water Paid/Advance Inputs -->
+                    <div class="grid grid-cols-2 gap-3 pt-3 border-t border-sky-200/60">
+                        <div>
+                            <label for="waterPriceInput" class="block text-[11px] font-bold text-sky-900 mb-1">Rate per Can (₹)</label>
+                            <div class="flex items-center bg-white rounded-xl px-3 py-2 border border-sky-200 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-200">
+                                <span class="text-xs text-sky-500 mr-1 font-extrabold">₹</span>
+                                <input type="number" id="waterPriceInput" min="0" step="1" value="35" inputmode="numeric"
+                                    class="w-full bg-transparent text-sm font-extrabold text-slate-800 focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="waterPaidInput" class="block text-[11px] font-bold text-sky-900 mb-1">Paid / Advance (₹)</label>
+                            <div class="flex items-center bg-white rounded-xl px-3 py-2 border border-sky-200 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-200">
+                                <span class="text-xs text-sky-500 mr-1 font-extrabold">₹</span>
+                                <input type="number" id="waterPaidInput" min="0" step="10" value="0" placeholder="0" inputmode="numeric"
+                                    class="w-full bg-transparent text-sm font-extrabold text-slate-800 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Water Balance Status Bar -->
+                    <div class="mt-3 pt-2.5 border-t border-sky-200/60 flex items-center justify-between bg-white/75 px-3 py-2 rounded-xl">
+                        <span id="waterBalanceLabel" class="text-xs font-extrabold text-slate-600">Water Balance Due</span>
+                        <span id="waterBalanceValue" class="text-sm font-extrabold text-sky-700">₹0</span>
+                    </div>
+
+                    <!-- Water Vendor Direct WhatsApp & Quick Settle Bar -->
+                    <div class="mt-3 pt-2.5 border-t border-sky-200/60 flex items-center justify-between gap-2">
+                        <button id="settleWaterBtn" type="button" class="text-[11px] font-extrabold bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-check-double text-sky-500"></i>
+                            <span>Mark Full Paid</span>
+                        </button>
+                        <button id="sendWaterWaBtn" type="button" class="text-[11px] font-extrabold bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white px-3.5 py-2 rounded-xl shadow-sm shadow-sky-500/20 transition-all flex items-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp text-sm"></i>
+                            <span>Send Water Bill</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== MILK TAB PANEL ==================== -->
+            <section id="milkPanel" class="hidden space-y-4 animate-pop">
+                <!-- Milk Summary & Individual Paid / Advance Card -->
+                <div class="milk-gradient-card rounded-3xl p-5 relative overflow-hidden">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 px-2.5 py-1 rounded-full">
+                                <i class="fa-solid fa-bottle-droplet"></i> Milk Delivery Summary
+                            </span>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span id="totalMilkLiters" class="text-4xl font-extrabold text-slate-900">0</span>
+                                <span class="text-xs font-bold text-emerald-700">liters this month</span>
+                            </div>
+                        </div>
+                        <div class="text-right bg-white/80 backdrop-blur-xs px-3.5 py-2 rounded-2xl border border-emerald-200/80 shadow-2xs">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 block">Milk Bill</span>
+                            <span class="text-2xl font-extrabold text-emerald-700">₹<span id="totalMilkBill">0</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Progress Bar -->
+                    <div class="mb-3.5">
+                        <div class="flex justify-between text-[11px] font-bold text-emerald-800 mb-1">
+                            <span>Payment Progress</span>
+                            <span id="milkProgressPct">0% Paid</span>
+                        </div>
+                        <div class="w-full h-2 bg-emerald-200/70 rounded-full overflow-hidden">
+                            <div id="milkProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Milk Rate & Milk Paid/Advance Inputs -->
+                    <div class="grid grid-cols-2 gap-3 pt-3 border-t border-emerald-200/60">
+                        <div>
+                            <label for="milkPriceInput" class="block text-[11px] font-bold text-emerald-900 mb-1">Rate per Liter (₹)</label>
+                            <div class="flex items-center bg-white rounded-xl px-3 py-2 border border-emerald-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-200">
+                                <span class="text-xs text-emerald-500 mr-1 font-extrabold">₹</span>
+                                <input type="number" id="milkPriceInput" min="0" step="0.5" value="85" inputmode="decimal"
+                                    class="w-full bg-transparent text-sm font-extrabold text-slate-800 focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="milkPaidInput" class="block text-[11px] font-bold text-emerald-900 mb-1">Paid / Advance (₹)</label>
+                            <div class="flex items-center bg-white rounded-xl px-3 py-2 border border-emerald-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-200">
+                                <span class="text-xs text-emerald-500 mr-1 font-extrabold">₹</span>
+                                <input type="number" id="milkPaidInput" min="0" step="10" value="0" placeholder="0" inputmode="numeric"
+                                    class="w-full bg-transparent text-sm font-extrabold text-slate-800 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Milk Balance Status Bar -->
+                    <div class="mt-3 pt-2.5 border-t border-emerald-200/60 flex items-center justify-between bg-white/75 px-3 py-2 rounded-xl">
+                        <span id="milkBalanceLabel" class="text-xs font-extrabold text-slate-600">Milk Balance Due</span>
+                        <span id="milkBalanceValue" class="text-sm font-extrabold text-emerald-700">₹0</span>
+                    </div>
+
+                    <!-- Quick Milk Auto-Fill, Settle & Direct Vendor WhatsApp Toolbar -->
+                    <div class="mt-3 pt-3 border-t border-emerald-200/60 flex flex-wrap items-center justify-between gap-2">
+                        <button id="openAutoFillBtn" type="button" class="text-[11px] font-extrabold bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles text-emerald-500"></i>
+                            <span>Auto-Fill Daily</span>
+                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <button id="settleMilkBtn" type="button" class="text-[11px] font-extrabold bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-2 rounded-xl transition-colors" title="Mark Full Milk Bill Paid">
+                                <i class="fa-solid fa-check-double"></i>
+                            </button>
+                            <button id="sendMilkWaBtn" type="button" class="text-[11px] font-extrabold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white px-3.5 py-2 rounded-xl shadow-sm shadow-emerald-500/20 transition-all flex items-center gap-1.5">
+                                <i class="fa-brands fa-whatsapp text-sm"></i>
+                                <span>Send Milk Bill</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== WEEK-BY-WEEK LOG SECTION ==================== -->
+            <section class="glass-card rounded-3xl overflow-hidden">
+                <!-- Week Navigation Header -->
+                <div id="weekNavHeader" class="px-4 py-3.5 bg-gradient-to-r from-sky-50 via-blue-50/70 to-sky-50 border-b border-sky-100 flex items-center justify-between gap-2 transition-colors">
+                    <button id="prevWeekBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none border border-slate-200 text-xs font-extrabold text-slate-700 transition-colors flex items-center gap-1.5 shadow-2xs">
+                        <i class="fa-solid fa-arrow-left text-[11px]"></i>
+                        <span>Prev</span>
+                    </button>
+
+                    <div class="text-center">
+                        <span id="weekTitleLabel" class="text-xs font-extrabold text-slate-900 block">Week 1</span>
+                        <span id="weekDateRangeLabel" class="text-[11px] font-bold text-sky-600">1 – 7 Dec</span>
+                    </div>
+
+                    <button id="nextWeekBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none border border-slate-200 text-xs font-extrabold text-slate-700 transition-colors flex items-center gap-1.5 shadow-2xs">
+                        <span>Next</span>
+                        <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                    </button>
+                </div>
+
+                <!-- Active Tab Column Header -->
+                <div class="px-4 py-2 bg-white/80 border-b border-slate-100 flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                    <span>Date & Day</span>
+                    <div class="flex items-center gap-3">
+                        <span id="weekSubtotalLabel" class="text-[11px] font-extrabold text-slate-500">Week: 0</span>
+                        <span id="weekTableItemHeader" class="text-sky-600">Water Cans (Qty)</span>
+                    </div>
+                </div>
+
+                <!-- Weekly Days List -->
+                <div id="weeklyDaysList" class="divide-y divide-slate-100/80">
+                    <!-- Dynamically populated 7-day rows for active tab -->
+                </div>
+            </section>
+
+            <!-- Monthly Insights & Daily Average Strip -->
+            <section class="grid grid-cols-3 gap-2.5">
+                <div class="glass-card rounded-2xl p-3 text-center">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Active Days</span>
+                    <span id="insightActiveDays" class="text-base font-extrabold text-slate-800 mt-0.5 block">0 days</span>
+                </div>
+                <div class="glass-card rounded-2xl p-3 text-center">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 block">Avg Water / Wk</span>
+                    <span id="insightAvgWater" class="text-base font-extrabold text-sky-700 mt-0.5 block">0 cans</span>
+                </div>
+                <div class="glass-card rounded-2xl p-3 text-center">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 block">Avg Milk / Day</span>
+                    <span id="insightAvgMilk" class="text-base font-extrabold text-emerald-700 mt-0.5 block">0 L</span>
+                </div>
+            </section>
+
+            <!-- Combined Grand Total & WhatsApp Share Card -->
+            <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950 rounded-3xl p-5 text-white shadow-xl border border-slate-700/60 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span class="text-sky-300/80 text-[11px] font-extrabold uppercase tracking-wider block">Combined Grand Total (<span id="grandTotalMonthLabel">Month</span>)</span>
+                        <div class="flex items-baseline gap-2.5 mt-1">
+                            <span class="text-3xl font-extrabold tracking-tight text-white">₹<span id="grandTotalAmount">0</span></span>
+                            <span id="grandBalanceBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                Net Due: ₹0
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="whatsappShareBtn" class="bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 active:scale-95 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-lg shadow-emerald-600/25">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                            <span>WhatsApp Bill</span>
+                        </button>
+                        <button id="copySummaryBtn" class="bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-xs px-3 py-2.5 rounded-xl transition-all flex items-center gap-1.5 border border-white/15" title="Copy Bill Summary">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==================== AUTO-FILL MILK MODAL ==================== -->
+    <div id="autoFillModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 animate-pop">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i>
+                    <span>Auto-Fill Daily Milk</span>
+                </h3>
+                <button id="closeAutoFillBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+                Quickly fill your standard daily milk quantity for all empty days in <strong id="autoFillMonthName" class="text-slate-700">this month</strong> up to today.
+            </p>
+            <div>
+                <label for="autoFillLitersInput" class="block text-xs font-bold text-slate-600 mb-1.5">Daily Milk Quantity (Liters)</label>
+                <div class="flex gap-2">
+                    <input type="number" id="autoFillLitersInput" value="1" min="0.25" step="0.25" inputmode="decimal"
+                        class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button type="button" data-preset-milk="0.5" class="px-3 py-2 bg-slate-100 hover:bg-emerald-50 text-xs font-bold rounded-xl border border-slate-200">0.5L</button>
+                    <button type="button" data-preset-milk="1" class="px-3 py-2 bg-slate-100 hover:bg-emerald-50 text-xs font-bold rounded-xl border border-slate-200">1L</button>
+                    <button type="button" data-preset-milk="1.5" class="px-3 py-2 bg-slate-100 hover:bg-emerald-50 text-xs font-bold rounded-xl border border-slate-200">1.5L</button>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button id="cancelAutoFillBtn" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl">Cancel</button>
+                <button id="confirmAutoFillBtn" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20">Apply to Empty Days</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DAILY NOTE MODAL ==================== -->
+    <div id="noteModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 animate-pop">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-regular fa-note-sticky text-sky-600"></i>
+                    <span id="noteModalTitle">Note for Date</span>
+                </h3>
+                <button id="closeNoteModalBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <input type="text" id="dailyNoteInput" maxlength="80" placeholder="e.g., Out of town, Extra can for guests..."
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-quick-note="Out of town" class="text-[11px] font-semibold px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg">Out of town</button>
+                <button type="button" data-quick-note="Extra for guests" class="text-[11px] font-semibold px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg">Extra for guests</button>
+                <button type="button" data-quick-note="Paid cash" class="text-[11px] font-semibold px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg">Paid cash</button>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button id="clearNoteBtn" class="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs rounded-xl">Clear</button>
+                <button id="saveNoteBtn" class="flex-1 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-md shadow-sky-600/20">Save Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PROFILE & SETTINGS MODAL ==================== -->
+    <div id="profileModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 animate-pop">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">Account & Settings</h3>
+                <button id="closeProfileBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Display Name Editor -->
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100 space-y-2">
+                <label for="displayNameInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Your Name (for Welcome Banner)</label>
+                <div class="flex gap-2">
+                    <input type="text" id="displayNameInput" maxlength="30" placeholder="e.g., Suresh"
+                        class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <button id="saveDisplayNameBtn" type="button" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl transition-colors">
+                        Save
+                    </button>
+                </div>
+                <p id="profileEmailDisplay" class="text-[11px] text-slate-500 truncate pt-1">Signed in</p>
+            </div>
+
+            <!-- Vendor WhatsApp Numbers (Optional Direct Chat) -->
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100 space-y-2.5">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Vendor WhatsApp Numbers (Optional)</span>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="waterVendorPhone" class="block text-[10px] font-bold text-sky-700 mb-1">Water Vendor</label>
+                        <input type="tel" id="waterVendorPhone" placeholder="9876543210" inputmode="tel"
+                            class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label for="milkVendorPhone" class="block text-[10px] font-bold text-emerald-700 mb-1">Milkman</label>
+                        <input type="tel" id="milkVendorPhone" placeholder="9876543210" inputmode="tel"
+                            class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <button id="saveVendorsBtn" type="button" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl transition-colors">
+                    Save Vendor Numbers
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <button id="exportBackupBtn" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors">
+                    <i class="fa-solid fa-download text-sky-600"></i>
+                    <span>Download JSON Backup</span>
+                </button>
+                <button id="resetMonthBtn" class="w-full py-2.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Reset Current Month Entries</span>
+                </button>
+                <button id="logoutBtn" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Sign Out</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900/95 backdrop-blur-md text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2 border border-white/10">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMsg">Saved!</span>
+    </div>
+
+    <!-- ==================== FIREBASE & APPLICATION LOGIC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
+            linkWithPopup,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            sendPasswordResetEmail,
+            updateProfile,
+            signInAnonymously, 
+            signOut, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            onSnapshot,
+            enableIndexedDbPersistence
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // PRE-CONFIGURED FIREBASE PROJECT KEYS
+        // =========================================================================
+        const CUSTOM_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDvueT9ZewwHYRz0CvjU3i7JhZ457Zek8Q",
+            authDomain: "water-milk-tracker.firebaseapp.com",
+            projectId: "water-milk-tracker",
+            storageBucket: "water-milk-tracker.firebasestorage.app",
+            messagingSenderId: "644783677792",
+            appId: "1:644783677792:web:5c350b8163078be7aa7e05"
+        };
+
+        const firebaseConfig = (typeof __firebase_config !== 'undefined') 
+            ? JSON.parse(__firebase_config) 
+            : CUSTOM_FIREBASE_CONFIG;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'daily-essentials-ledger';
+
+        let app, auth, db;
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            enableIndexedDbPersistence(db).catch(() => {});
+        } catch (err) {
+            console.error("Firebase init failed:", err);
+        }
+
+        // ==================== APPLICATION STATE ====================
+        let currentUser = null;
+        let currentMonth = getTodayMonthStr();
+        let activeCategoryTab = 'water'; // 'water' | 'milk'
+        let selectedWeekIndex = 0;
+        let isSignUpMode = false;
+        let activeNoteDay = null;
+        let unsubscribeDoc = null;
+        let saveDebounceTimer = null;
+
+        let ledgerState = {
+            waterPrice: 35,
+            milkPrice: 85,
+            waterPaid: 0,
+            milkPaid: 0,
+            customName: '',
+            entries: {} // { "1": { water: 2, milk: 1.5, note: "" }, ... }
+        };
+
+        // ==================== DOM ELEMENTS ====================
+        const authScreen = document.getElementById('authScreen');
+        const mainAppScreen = document.getElementById('mainAppScreen');
+        const authAlertBox = document.getElementById('authAlertBox');
+        const authAlertIcon = document.getElementById('authAlertIcon');
+        const authAlertText = document.getElementById('authAlertText');
+
+        const googleSignInBtn = document.getElementById('googleSignInBtn');
+        const emailPasswordForm = document.getElementById('emailPasswordForm');
+        const emailInput = document.getElementById('emailInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const togglePasswordVisibility = document.getElementById('togglePasswordVisibility');
+        const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
+        const emailSubmitBtn = document.getElementById('emailSubmitBtn');
+        const emailSubmitText = document.getElementById('emailSubmitText');
+        const authModePrompt = document.getElementById('authModePrompt');
+        const toggleAuthModeBtn = document.getElementById('toggleAuthModeBtn');
+        const guestLoginBtn = document.getElementById('guestLoginBtn');
+
+        // Header & Welcome Banner
+        const headerUserLabel = document.getElementById('headerUserLabel');
+        const welcomeGreeting = document.getElementById('welcomeGreeting');
+        const welcomeUserHeadline = document.getElementById('welcomeUserHeadline');
+        const jumpToTodayBtn = document.getElementById('jumpToTodayBtn');
+        const guestUpgradeBanner = document.getElementById('guestUpgradeBanner');
+        const linkGoogleAccountBtn = document.getElementById('linkGoogleAccountBtn');
+        const monthDisplayLabel = document.getElementById('monthDisplayLabel');
+        const monthPicker = document.getElementById('monthPicker');
+        const prevMonthBtn = document.getElementById('prevMonthBtn');
+        const nextMonthBtn = document.getElementById('nextMonthBtn');
+        const syncDot = document.getElementById('syncDot');
+        const syncText = document.getElementById('syncText');
+
+        // Today Quick Log
+        const todayQuickDateBadge = document.getElementById('todayQuickDateBadge');
+        const todayWaterInput = document.getElementById('todayWaterInput');
+        const todayMilkInput = document.getElementById('todayMilkInput');
+        const todayWaterMinus = document.getElementById('todayWaterMinus');
+        const todayWaterPlus = document.getElementById('todayWaterPlus');
+        const todayMilkMinus = document.getElementById('todayMilkMinus');
+        const todayMilkPlus = document.getElementById('todayMilkPlus');
+
+        // Category Tabs
+        const tabWaterBtn = document.getElementById('tabWaterBtn');
+        const tabMilkBtn = document.getElementById('tabMilkBtn');
+        const tabWaterBadge = document.getElementById('tabWaterBadge');
+        const tabMilkBadge = document.getElementById('tabMilkBadge');
+        const waterPanel = document.getElementById('waterPanel');
+        const milkPanel = document.getElementById('milkPanel');
+
+        // Summary & Paid/Advance Controls
+        const totalWaterCansEl = document.getElementById('totalWaterCans');
+        const totalWaterBillEl = document.getElementById('totalWaterBill');
+        const waterPriceInput = document.getElementById('waterPriceInput');
+        const waterPaidInput = document.getElementById('waterPaidInput');
+        const waterBalanceLabel = document.getElementById('waterBalanceLabel');
+        const waterBalanceValue = document.getElementById('waterBalanceValue');
+
+        const totalMilkLitersEl = document.getElementById('totalMilkLiters');
+        const totalMilkBillEl = document.getElementById('totalMilkBill');
+        const milkPriceInput = document.getElementById('milkPriceInput');
+        const milkPaidInput = document.getElementById('milkPaidInput');
+        const milkBalanceLabel = document.getElementById('milkBalanceLabel');
+        const milkBalanceValue = document.getElementById('milkBalanceValue');
+
+        // Week Navigation
+        const weekNavHeader = document.getElementById('weekNavHeader');
+        const prevWeekBtn = document.getElementById('prevWeekBtn');
+        const nextWeekBtn = document.getElementById('nextWeekBtn');
+        const weekTitleLabel = document.getElementById('weekTitleLabel');
+        const weekDateRangeLabel = document.getElementById('weekDateRangeLabel');
+        const weekSubtotalLabel = document.getElementById('weekSubtotalLabel');
+        const weekTableItemHeader = document.getElementById('weekTableItemHeader');
+        const weeklyDaysList = document.getElementById('weeklyDaysList');
+
+        // Insights & Vendor Actions
+        const insightActiveDays = document.getElementById('insightActiveDays');
+        const insightAvgWater = document.getElementById('insightAvgWater');
+        const insightAvgMilk = document.getElementById('insightAvgMilk');
+        const settleWaterBtn = document.getElementById('settleWaterBtn');
+        const sendWaterWaBtn = document.getElementById('sendWaterWaBtn');
+        const settleMilkBtn = document.getElementById('settleMilkBtn');
+        const sendMilkWaBtn = document.getElementById('sendMilkWaBtn');
+
+        // Progress Bars
+        const waterProgressPct = document.getElementById('waterProgressPct');
+        const waterProgressBar = document.getElementById('waterProgressBar');
+        const milkProgressPct = document.getElementById('milkProgressPct');
+        const milkProgressBar = document.getElementById('milkProgressBar');
+
+        // Grand Total & Share
+        const grandTotalMonthLabel = document.getElementById('grandTotalMonthLabel');
+        const grandTotalAmountEl = document.getElementById('grandTotalAmount');
+        const grandBalanceBadge = document.getElementById('grandBalanceBadge');
+        const whatsappShareBtn = document.getElementById('whatsappShareBtn');
+        const copySummaryBtn = document.getElementById('copySummaryBtn');
+
+        // Modals
+        const autoFillModal = document.getElementById('autoFillModal');
+        const openAutoFillBtn = document.getElementById('openAutoFillBtn');
+        const closeAutoFillBtn = document.getElementById('closeAutoFillBtn');
+        const cancelAutoFillBtn = document.getElementById('cancelAutoFillBtn');
+        const confirmAutoFillBtn = document.getElementById('confirmAutoFillBtn');
+        const autoFillLitersInput = document.getElementById('autoFillLitersInput');
+        const autoFillMonthName = document.getElementById('autoFillMonthName');
+
+        const noteModal = document.getElementById('noteModal');
+        const closeNoteModalBtn = document.getElementById('closeNoteModalBtn');
+        const noteModalTitle = document.getElementById('noteModalTitle');
+        const dailyNoteInput = document.getElementById('dailyNoteInput');
+        const clearNoteBtn = document.getElementById('clearNoteBtn');
+        const saveNoteBtn = document.getElementById('saveNoteBtn');
+
+        const profileModal = document.getElementById('profileModal');
+        const openProfileBtn = document.getElementById('openProfileBtn');
+        const closeProfileBtn = document.getElementById('closeProfileBtn');
+        const displayNameInput = document.getElementById('displayNameInput');
+        const saveDisplayNameBtn = document.getElementById('saveDisplayNameBtn');
+        const waterVendorPhone = document.getElementById('waterVendorPhone');
+        const milkVendorPhone = document.getElementById('milkVendorPhone');
+        const saveVendorsBtn = document.getElementById('saveVendorsBtn');
+        const profileEmailDisplay = document.getElementById('profileEmailDisplay');
+        const exportBackupBtn = document.getElementById('exportBackupBtn');
+        const resetMonthBtn = document.getElementById('resetMonthBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // ==================== HELPER FUNCTIONS ====================
+        function getTodayMonthStr() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function getDaysInMonth(yearMonth) {
+            const [y, m] = yearMonth.split('-').map(Number);
+            return new Date(y, m, 0).getDate();
+        }
+
+        function getMonthDisplayName(yearMonth) {
+            const [y, m] = yearMonth.split('-').map(Number);
+            const date = new Date(y, m - 1, 1);
+            return date.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+        }
+
+        function getCompactMonthYear(yearMonth) {
+            const [y, m] = yearMonth.split('-').map(Number);
+            const date = new Date(y, m - 1, 1);
+            return date.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+        }
+
+        function getShortMonthName(yearMonth) {
+            const [y, m] = yearMonth.split('-').map(Number);
+            return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'short' });
+        }
+
+        function formatDisplayNum(val) {
+            const num = parseFloat(val) || 0;
+            return Number.isInteger(num) ? num.toString() : num.toFixed(2).replace(/\.?0+$/, '');
+        }
+
+        function getDefaultWeekForMonth(yearMonth) {
+            const now = new Date();
+            const todayYM = getTodayMonthStr();
+            if (yearMonth === todayYM) {
+                return Math.floor((now.getDate() - 1) / 7);
+            }
+            return 0;
+        }
+
+        function resolveUserName() {
+            if (ledgerState.customName && ledgerState.customName.trim()) {
+                return ledgerState.customName.trim();
+            }
+            if (currentUser?.displayName) {
+                return currentUser.displayName.split(' ')[0];
+            }
+            if (currentUser?.email) {
+                const raw = currentUser.email.split('@')[0].replace(/[0-9._-]+/g, ' ').trim();
+                if (raw) {
+                    const first = raw.split(' ')[0];
+                    return first.charAt(0).toUpperCase() + first.slice(1);
+                }
+            }
+            return 'Friend';
+        }
+
+        function updateWelcomeBanner() {
+            const hour = new Date().getHours();
+            let greeting = 'Good evening';
+            if (hour < 12) greeting = 'Good morning';
+            else if (hour < 17) greeting = 'Good afternoon';
+
+            const name = resolveUserName();
+            welcomeGreeting.textContent = greeting;
+            welcomeUserHeadline.textContent = `Hi ${name}! 👋`;
+            headerUserLabel.textContent = name;
+            displayNameInput.value = name === 'Friend' ? '' : name;
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+            toastMsg.textContent = msg;
+            toastIcon.className = isError 
+                ? 'fa-solid fa-circle-exclamation text-rose-400' 
+                : 'fa-solid fa-circle-check text-emerald-400';
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        function showAuthAlert(msg, type = 'error') {
+            authAlertText.textContent = msg;
+            authAlertBox.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-700', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-700');
+            if (type === 'success') {
+                authAlertBox.classList.add('bg-emerald-50', 'border', 'border-emerald-200', 'text-emerald-700');
+                authAlertIcon.className = 'fa-solid fa-circle-check mt-0.5 text-sm shrink-0 text-emerald-600';
+            } else {
+                authAlertBox.classList.add('bg-rose-50', 'border', 'border-rose-200', 'text-rose-700');
+                authAlertIcon.className = 'fa-solid fa-circle-exclamation mt-0.5 text-sm shrink-0 text-rose-600';
+            }
+        }
+
+        function hideAuthAlert() {
+            authAlertBox.classList.add('hidden');
+        }
+
+        function setSyncStatus(state) {
+            if (state === 'saving') {
+                syncDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                syncText.textContent = 'Saving...';
+            } else if (state === 'saved') {
+                syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                syncText.textContent = 'Synced';
+            } else {
+                syncDot.className = 'w-2 h-2 rounded-full bg-sky-500';
+                syncText.textContent = 'Saved locally';
+            }
+        }
+
+        // ==================== AUTHENTICATION HANDLERS ====================
+        const googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+        // Handle redirect return if popup was blocked on mobile
+        if (auth) {
+            getRedirectResult(auth).catch((err) => {
+                if (err && err.code) {
+                    showAuthAlert(`Google Sign-In Error (${err.code}): ${err.message}`);
+                }
+            });
+        }
+
+        googleSignInBtn.addEventListener('click', async () => {
+            hideAuthAlert();
+            const origHtml = googleSignInBtn.innerHTML;
+            googleSignInBtn.disabled = true;
+            googleSignInBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-sky-600"></i> <span>Opening Google...</span>`;
+            try {
+                await signInWithPopup(auth, googleProvider);
+            } catch (err) {
+                if (err.code === 'auth/popup-blocked') {
+                    try {
+                        await signInWithRedirect(auth, googleProvider);
+                        return;
+                    } catch (redirErr) {
+                        showAuthAlert(`Google redirect error: ${redirErr.message}`);
+                    }
+                } else {
+                    let friendlyMsg = `Google Sign-In Error (${err.code}): ${err.message}`;
+                    if (err.code === 'auth/operation-not-allowed') {
+                        friendlyMsg = "Google Sign-In is not enabled yet. Go to Firebase Console → Authentication → Sign-in method → Enable Google & save.";
+                    } else if (err.code === 'auth/unauthorized-domain') {
+                        friendlyMsg = `Domain "${window.location.hostname}" is not whitelisted! Add "${window.location.hostname}" in Firebase Console → Authentication → Settings → Authorized domains.`;
+                    } else if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {
+                        friendlyMsg = "Google window closed before finishing. Tap 'Continue with Google' again and select your Gmail.";
+                    }
+                    showAuthAlert(friendlyMsg);
+                }
+                googleSignInBtn.disabled = false;
+                googleSignInBtn.innerHTML = origHtml;
+            }
+        });
+
+        togglePasswordVisibility.addEventListener('click', () => {
+            const isHidden = passwordInput.type === 'password';
+            passwordInput.type = isHidden ? 'text' : 'password';
+            togglePasswordVisibility.innerHTML = isHidden 
+                ? '<i class="fa-solid fa-eye-slash text-xs"></i>' 
+                : '<i class="fa-solid fa-eye text-xs"></i>';
+        });
+
+        toggleAuthModeBtn.addEventListener('click', () => {
+            hideAuthAlert();
+            isSignUpMode = !isSignUpMode;
+            emailSubmitText.textContent = isSignUpMode ? 'Create Free Account' : 'Sign In with Email';
+            authModePrompt.textContent = isSignUpMode ? 'Already have an account?' : 'New user?';
+            toggleAuthModeBtn.textContent = isSignUpMode ? 'Sign in instead' : 'Create a free account';
+        });
+
+        emailPasswordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideAuthAlert();
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            if (!email || password.length < 6) {
+                showAuthAlert("Please enter a valid email and a password of at least 6 characters.");
+                return;
+            }
+
+            emailSubmitBtn.disabled = true;
+            emailSubmitText.textContent = isSignUpMode ? 'Creating Account...' : 'Signing In...';
+
+            try {
+                if (isSignUpMode) {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                }
+            } catch (err) {
+                let msg = `Sign-in failed (${err.code}).`;
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+                    msg = "Incorrect email or password. If you're new, tap 'Create a free account' below.";
+                } else if (err.code === 'auth/email-already-in-use') {
+                    msg = "This email already has an account. Switch to 'Sign in instead' below.";
+                } else if (err.code === 'auth/operation-not-allowed') {
+                    msg = "Email/Password sign-in is disabled. Enable it in Firebase Console → Authentication → Sign-in method.";
+                } else if (err.code === 'auth/unauthorized-domain') {
+                    msg = `Add "${window.location.hostname}" to Authorized domains in Firebase Console.`;
+                }
+                showAuthAlert(msg);
+            } finally {
+                emailSubmitBtn.disabled = false;
+                emailSubmitText.textContent = isSignUpMode ? 'Create Free Account' : 'Sign In with Email';
+            }
+        });
+
+        forgotPasswordBtn.addEventListener('click', async () => {
+            hideAuthAlert();
+            const email = emailInput.value.trim();
+            if (!email) {
+                showAuthAlert("Type your email address above first, then tap 'Forgot password?'.");
+                return;
+            }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showAuthAlert(`Password reset email sent to ${email}. Check your inbox (and Spam folder).`, 'success');
+            } catch (err) {
+                showAuthAlert(`Could not send reset email: ${err.message}`);
+            }
+        });
+
+        guestLoginBtn.addEventListener('click', async () => {
+            hideAuthAlert();
+            try {
+                await signInAnonymously(auth);
+            } catch (err) {
+                enterLocalFallbackMode();
+            }
+        });
+
+        linkGoogleAccountBtn.addEventListener('click', async () => {
+            if (!currentUser || !currentUser.isAnonymous) return;
+            try {
+                await linkWithPopup(currentUser, googleProvider);
+                guestUpgradeBanner.classList.add('hidden');
+                profileEmailDisplay.textContent = currentUser.email || 'Google Account Linked';
+                updateWelcomeBanner();
+                showToast("Google account linked! Cloud backup active.");
+            } catch (err) {
+                showToast(err.code === 'auth/credential-already-in-use' 
+                    ? "That Google account already exists. Sign out and sign in with Google." 
+                    : `Link failed: ${err.message}`, true);
+            }
+        });
+
+        logoutBtn.addEventListener('click', async () => {
+            profileModal.classList.add('hidden');
+            if (unsubscribeDoc) unsubscribeDoc();
+            try {
+                await signOut(auth);
+            } catch (e) {}
+            currentUser = null;
+            authScreen.classList.remove('hidden');
+            mainAppScreen.classList.add('hidden');
+        });
+
+        function enterLocalFallbackMode() {
+            currentUser = { uid: 'local-device-user', isAnonymous: true };
+            profileEmailDisplay.textContent = 'Local Device Mode';
+            guestUpgradeBanner.classList.add('hidden');
+            authScreen.classList.add('hidden');
+            mainAppScreen.classList.remove('hidden');
+            selectedWeekIndex = getDefaultWeekForMonth(currentMonth);
+            loadMonthData(currentMonth);
+        }
+
+        if (auth) {
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    currentUser = user;
+                    if (user.isAnonymous) {
+                        profileEmailDisplay.textContent = 'Guest Session (Device Only)';
+                        guestUpgradeBanner.classList.remove('hidden');
+                    } else {
+                        profileEmailDisplay.textContent = user.email || 'Google Account';
+                        guestUpgradeBanner.classList.add('hidden');
+                    }
+                    authScreen.classList.add('hidden');
+                    mainAppScreen.classList.remove('hidden');
+                    monthPicker.value = currentMonth;
+                    selectedWeekIndex = getDefaultWeekForMonth(currentMonth);
+                    loadMonthData(currentMonth);
+                } else {
+                    authScreen.classList.remove('hidden');
+                    mainAppScreen.classList.add('hidden');
+                }
+            });
+        }
+
+        // ==================== FIRESTORE & LOCAL DATA SYNC ====================
+        function getLocalStorageKey(ym) {
+            const uid = currentUser ? currentUser.uid : 'guest';
+            return `essentials_ledger_v3_${uid}_${ym}`;
+        }
+
+        function loadMonthData(yearMonth) {
+            currentMonth = yearMonth;
+            monthPicker.value = yearMonth;
+            monthDisplayLabel.textContent = getCompactMonthYear(yearMonth);
+            grandTotalMonthLabel.textContent = getMonthDisplayName(yearMonth);
+            autoFillMonthName.textContent = getMonthDisplayName(yearMonth);
+
+            // Preserve saved customName & vendor numbers from local profile if available
+            const uidKey = currentUser?.uid || 'guest';
+            const savedProfileName = localStorage.getItem(`essentials_name_${uidKey}`) || '';
+            waterVendorPhone.value = localStorage.getItem(`essentials_wphone_${uidKey}`) || '';
+            milkVendorPhone.value = localStorage.getItem(`essentials_mphone_${uidKey}`) || '';
+
+            const localRaw = localStorage.getItem(getLocalStorageKey(yearMonth));
+            if (localRaw) {
+                try {
+                    const parsed = JSON.parse(localRaw);
+                    ledgerState = {
+                        waterPrice: parsed.waterPrice ?? 35,
+                        milkPrice: parsed.milkPrice ?? 85,
+                        waterPaid: parsed.waterPaid ?? 0,
+                        milkPaid: parsed.milkPaid ?? 0,
+                        customName: parsed.customName || savedProfileName,
+                        entries: parsed.entries || {}
+                    };
+                } catch (e) {
+                    ledgerState = { waterPrice: 35, milkPrice: 85, waterPaid: 0, milkPaid: 0, customName: savedProfileName, entries: {} };
+                }
+            } else {
+                ledgerState = {
+                    waterPrice: Number(waterPriceInput.value) || 35,
+                    milkPrice: Number(milkPriceInput.value) || 85,
+                    waterPaid: 0,
+                    milkPaid: 0,
+                    customName: savedProfileName,
+                    entries: {}
+                };
+            }
+
+            syncInputsFromState();
+            updateWelcomeBanner();
+            renderAll();
+
+            if (unsubscribeDoc) {
+                unsubscribeDoc();
+                unsubscribeDoc = null;
+            }
+
+            if (db && currentUser && currentUser.uid !== 'local-device-user') {
+                setSyncStatus('saving');
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'monthlyLedgers', yearMonth);
+                unsubscribeDoc = onSnapshot(docRef, (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        ledgerState.waterPrice = data.waterPrice ?? ledgerState.waterPrice;
+                        ledgerState.milkPrice = data.milkPrice ?? ledgerState.milkPrice;
+                        ledgerState.waterPaid = data.waterPaid ?? ledgerState.waterPaid;
+                        ledgerState.milkPaid = data.milkPaid ?? ledgerState.milkPaid;
+                        if (data.customName) {
+                            ledgerState.customName = data.customName;
+                            localStorage.setItem(`essentials_name_${currentUser.uid}`, data.customName);
+                        }
+                        ledgerState.entries = data.entries || {};
+                        localStorage.setItem(getLocalStorageKey(yearMonth), JSON.stringify(ledgerState));
+                        syncInputsFromState();
+                        updateWelcomeBanner();
+                        renderAll();
+                    }
+                    setSyncStatus('saved');
+                }, () => {
+                    setSyncStatus('local');
+                });
+            } else {
+                setSyncStatus('local');
+            }
+        }
+
+        function syncInputsFromState() {
+            waterPriceInput.value = ledgerState.waterPrice;
+            milkPriceInput.value = ledgerState.milkPrice;
+            waterPaidInput.value = ledgerState.waterPaid || '';
+            milkPaidInput.value = ledgerState.milkPaid || '';
+        }
+
+        function saveLedgerData() {
+            localStorage.setItem(getLocalStorageKey(currentMonth), JSON.stringify(ledgerState));
+            if (ledgerState.customName) {
+                localStorage.setItem(`essentials_name_${currentUser?.uid || 'guest'}`, ledgerState.customName);
+            }
+
+            if (!db || !currentUser || currentUser.uid === 'local-device-user') {
+                setSyncStatus('local');
+                return;
+            }
+
+            setSyncStatus('saving');
+            clearTimeout(saveDebounceTimer);
+            saveDebounceTimer = setTimeout(async () => {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'monthlyLedgers', currentMonth);
+                    await setDoc(docRef, {
+                        waterPrice: Number(ledgerState.waterPrice) || 0,
+                        milkPrice: Number(ledgerState.milkPrice) || 0,
+                        waterPaid: Number(ledgerState.waterPaid) || 0,
+                        milkPaid: Number(ledgerState.milkPaid) || 0,
+                        customName: ledgerState.customName || '',
+                        entries: ledgerState.entries,
+                        updatedAt: new Date().toISOString()
+                    }, { merge: true });
+                    setSyncStatus('saved');
+                } catch (err) {
+                    setSyncStatus('local');
+                }
+            }, 400);
+        }
+
+        // ==================== CATEGORY TAB SWITCHING ====================
+        function switchCategoryTab(category) {
+            activeCategoryTab = category;
+            if (category === 'water') {
+                tabWaterBtn.className = 'py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/25';
+                tabWaterBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-white/25 text-white';
+
+                tabMilkBtn.className = 'py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-emerald-50/70';
+                tabMilkBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+
+                waterPanel.classList.remove('hidden');
+                milkPanel.classList.add('hidden');
+                weekNavHeader.className = 'px-4 py-3.5 bg-gradient-to-r from-sky-50 via-blue-50/70 to-sky-50 border-b border-sky-100 flex items-center justify-between gap-2 transition-colors';
+                weekDateRangeLabel.className = 'text-[11px] font-bold text-sky-600';
+                weekTableItemHeader.textContent = 'Water Cans (Qty)';
+                weekTableItemHeader.className = 'text-sky-600';
+            } else {
+                tabMilkBtn.className = 'py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25';
+                tabMilkBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-white/25 text-white';
+
+                tabWaterBtn.className = 'py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-sky-50/70';
+                tabWaterBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+
+                milkPanel.classList.remove('hidden');
+                waterPanel.classList.add('hidden');
+                weekNavHeader.className = 'px-4 py-3.5 bg-gradient-to-r from-emerald-50 via-teal-50/70 to-emerald-50 border-b border-emerald-100 flex items-center justify-between gap-2 transition-colors';
+                weekDateRangeLabel.className = 'text-[11px] font-bold text-emerald-600';
+                weekTableItemHeader.textContent = 'Milk Liters (L)';
+                weekTableItemHeader.className = 'text-emerald-600';
+            }
+            renderWeeklyList();
+        }
+
+        tabWaterBtn.addEventListener('click', () => switchCategoryTab('water'));
+        tabMilkBtn.addEventListener('click', () => switchCategoryTab('milk'));
+
+        // ==================== RENDERING & CALCULATIONS ====================
+        function renderAll() {
+            renderTodayQuickCard();
+            renderWeeklyList();
+            recalculateTotals();
+        }
+
+        function renderTodayQuickCard() {
+            const now = new Date();
+            const todayYM = getTodayMonthStr();
+            const todayDay = String(now.getDate());
+            todayQuickDateBadge.textContent = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', weekday: 'short' });
+
+            if (currentMonth === todayYM) {
+                const entry = ledgerState.entries[todayDay] || { water: 0, milk: 0 };
+                if (document.activeElement !== todayWaterInput) {
+                    todayWaterInput.value = entry.water ? formatDisplayNum(entry.water) : '';
+                }
+                if (document.activeElement !== todayMilkInput) {
+                    todayMilkInput.value = entry.milk ? formatDisplayNum(entry.milk) : '';
+                }
+            } else {
+                const fallbackEntry = ledgerState.entries["1"] || { water: 0, milk: 0 };
+                todayQuickDateBadge.textContent = `1 ${getShortMonthName(currentMonth)} (Viewing Past/Future)`;
+                if (document.activeElement !== todayWaterInput) {
+                    todayWaterInput.value = fallbackEntry.water ? formatDisplayNum(fallbackEntry.water) : '';
+                }
+                if (document.activeElement !== todayMilkInput) {
+                    todayMilkInput.value = fallbackEntry.milk ? formatDisplayNum(fallbackEntry.milk) : '';
+                }
+            }
+        }
+
+        function renderWeeklyList() {
+            const daysCount = getDaysInMonth(currentMonth);
+            const totalWeeks = Math.ceil(daysCount / 7);
+            if (selectedWeekIndex >= totalWeeks) selectedWeekIndex = totalWeeks - 1;
+            if (selectedWeekIndex < 0) selectedWeekIndex = 0;
+
+            const startDay = selectedWeekIndex * 7 + 1;
+            const endDay = Math.min(startDay + 6, daysCount);
+            const shortMonth = getShortMonthName(currentMonth);
+
+            weekTitleLabel.textContent = `Week ${selectedWeekIndex + 1} of ${totalWeeks}`;
+            weekDateRangeLabel.textContent = `${startDay} – ${endDay} ${shortMonth}`;
+
+            prevWeekBtn.disabled = selectedWeekIndex === 0;
+            nextWeekBtn.disabled = selectedWeekIndex >= totalWeeks - 1;
+
+            const [year, month] = currentMonth.split('-').map(Number);
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === year && (today.getMonth() + 1) === month;
+            const currentDayNum = today.getDate();
+
+            const isWater = activeCategoryTab === 'water';
+            const stepVal = isWater ? 1 : 0.25;
+            const accentBtnClass = isWater 
+                ? 'bg-sky-50 hover:bg-sky-100 text-sky-700 border-sky-200' 
+                : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200';
+            const inputRingClass = isWater 
+                ? 'focus:border-sky-500 focus:ring-sky-500 text-sky-900' 
+                : 'focus:border-emerald-500 focus:ring-emerald-500 text-emerald-900';
+
+            let html = '';
+            let weekSum = 0;
+
+            for (let day = startDay; day <= endDay; day++) {
+                const dateObj = new Date(year, month - 1, day);
+                const weekday = dateObj.toLocaleDateString('en-IN', { weekday: 'short' });
+                const isToday = isCurrentMonth && day === currentDayNum;
+                const entry = ledgerState.entries[String(day)] || { water: 0, milk: 0, note: '' };
+                const activeVal = isWater ? (entry.water || 0) : (entry.milk || 0);
+                weekSum += Number(activeVal) || 0;
+                const displayVal = activeVal ? formatDisplayNum(activeVal) : '';
+                const hasNote = entry.note && entry.note.trim().length > 0;
+
+                const rowBg = isToday 
+                    ? (isWater ? 'bg-sky-50/90 ring-1 ring-inset ring-sky-300' : 'bg-emerald-50/90 ring-1 ring-inset ring-emerald-300')
+                    : (activeVal > 0 ? 'bg-white' : 'bg-slate-50/40');
+
+                html += `
+                    <div class="px-4 py-3 flex items-center justify-between gap-2 transition-colors ${rowBg}">
+                        <!-- Left: Date & Note Button -->
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center shrink-0 ${
+                                isToday 
+                                    ? (isWater ? 'bg-sky-600 text-white shadow-sm' : 'bg-emerald-600 text-white shadow-sm')
+                                    : 'bg-slate-100 text-slate-700'
+                            }">
+                                ${day}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold ${isToday ? 'text-slate-900' : 'text-slate-700'}">${weekday}</span>
+                                    ${isToday ? `<span class="text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md ${isWater ? 'bg-sky-200/80 text-sky-900' : 'bg-emerald-200/80 text-emerald-900'}">Today</span>` : ''}
+                                    <button type="button" data-note-day="${day}" class="p-1 rounded-md transition-colors ${hasNote ? 'text-amber-600 bg-amber-50' : 'text-slate-300 hover:text-slate-500'}" title="${hasNote ? entry.note : 'Add note'}">
+                                        <i class="fa-solid fa-note-sticky text-xs"></i>
+                                    </button>
+                                </div>
+                                ${hasNote ? `<p class="text-[11px] text-amber-700 font-medium truncate max-w-[140px] sm:max-w-[210px]">${entry.note}</p>` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Right: Stepper + Direct Editable Input -->
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" data-day="${day}" data-delta="${-stepVal}"
+                                class="step-btn w-8 h-9 rounded-xl bg-white hover:bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center transition-colors border border-slate-200">
+                                <i class="fa-solid fa-minus text-[10px]"></i>
+                            </button>
+                            <input type="number" data-day="${day}" value="${displayVal}" placeholder="0" min="0" step="${stepVal}" inputmode="${isWater ? 'numeric' : 'decimal'}"
+                                class="week-qty-input w-14 h-9 bg-white border border-slate-200 rounded-xl text-center text-sm font-extrabold focus:outline-none focus:ring-2 transition-all ${inputRingClass}">
+                            <button type="button" data-day="${day}" data-delta="${stepVal}"
+                                class="step-btn w-8 h-9 rounded-xl font-bold text-xs flex items-center justify-center transition-colors border ${accentBtnClass}">
+                                <i class="fa-solid fa-plus text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            weekSubtotalLabel.textContent = isWater 
+                ? `Week: ${formatDisplayNum(weekSum)} cans` 
+                : `Week: ${formatDisplayNum(weekSum)} L`;
+            weeklyDaysList.innerHTML = html;
+        }
+
+        function recalculateTotals() {
+            let totalWater = 0;
+            let totalMilk = 0;
+            let activeDaysCount = 0;
+
+            Object.values(ledgerState.entries).forEach(entry => {
+                const w = Number(entry.water) || 0;
+                const m = Number(entry.milk) || 0;
+                totalWater += w;
+                totalMilk += m;
+                if (w > 0 || m > 0) activeDaysCount++;
+            });
+
+            // Monthly Insights
+            const daysInM = getDaysInMonth(currentMonth);
+            const [y, m] = currentMonth.split('-').map(Number);
+            const now = new Date();
+            const elapsedDays = (now.getFullYear() === y && (now.getMonth() + 1) === m) ? now.getDate() : daysInM;
+            const elapsedWeeks = Math.max(1, elapsedDays / 7);
+
+            insightActiveDays.textContent = `${activeDaysCount} ${activeDaysCount === 1 ? 'day' : 'days'}`;
+            insightAvgWater.textContent = `${formatDisplayNum((totalWater / elapsedWeeks).toFixed(1))} cans`;
+            insightAvgMilk.textContent = `${formatDisplayNum((totalMilk / Math.max(1, elapsedDays)).toFixed(2))} L`;
+
+            const waterPrice = Number(ledgerState.waterPrice) || 0;
+            const milkPrice = Number(ledgerState.milkPrice) || 0;
+            const waterPaid = Number(ledgerState.waterPaid) || 0;
+            const milkPaid = Number(ledgerState.milkPaid) || 0;
+
+            const waterBill = Math.round(totalWater * waterPrice);
+            const milkBill = Math.round(totalMilk * milkPrice);
+            const grandTotal = waterBill + milkBill;
+
+            const waterDiff = waterBill - waterPaid;
+            const milkDiff = milkBill - milkPaid;
+            const netDiff = grandTotal - (waterPaid + milkPaid);
+
+            // Tab badges
+            tabWaterBadge.textContent = formatDisplayNum(totalWater);
+            tabMilkBadge.textContent = `${formatDisplayNum(totalMilk)} L`;
+
+            // Water Panel
+            totalWaterCansEl.textContent = formatDisplayNum(totalWater);
+            totalWaterBillEl.textContent = waterBill.toLocaleString('en-IN');
+            const wPct = waterBill > 0 ? Math.min(100, Math.round((waterPaid / waterBill) * 100)) : (waterPaid > 0 ? 100 : 0);
+            waterProgressPct.textContent = `${wPct}% Paid`;
+            waterProgressBar.style.width = `${wPct}%`;
+
+            if (waterDiff >= 0) {
+                waterBalanceLabel.textContent = 'Water Balance Due';
+                waterBalanceValue.textContent = `₹${waterDiff.toLocaleString('en-IN')}`;
+                waterBalanceValue.className = 'text-sm font-extrabold text-sky-700';
+            } else {
+                waterBalanceLabel.textContent = 'Water Advance Credit';
+                waterBalanceValue.textContent = `₹${Math.abs(waterDiff).toLocaleString('en-IN')} Extra Paid`;
+                waterBalanceValue.className = 'text-sm font-extrabold text-emerald-600';
+            }
+
+            // Milk Panel
+            totalMilkLitersEl.textContent = formatDisplayNum(totalMilk);
+            totalMilkBillEl.textContent = milkBill.toLocaleString('en-IN');
+            const mPct = milkBill > 0 ? Math.min(100, Math.round((milkPaid / milkBill) * 100)) : (milkPaid > 0 ? 100 : 0);
+            milkProgressPct.textContent = `${mPct}% Paid`;
+            milkProgressBar.style.width = `${mPct}%`;
+
+            if (milkDiff >= 0) {
+                milkBalanceLabel.textContent = 'Milk Balance Due';
+                milkBalanceValue.textContent = `₹${milkDiff.toLocaleString('en-IN')}`;
+                milkBalanceValue.className = 'text-sm font-extrabold text-emerald-700';
+            } else {
+                milkBalanceLabel.textContent = 'Milk Advance Credit';
+                milkBalanceValue.textContent = `₹${Math.abs(milkDiff).toLocaleString('en-IN')} Extra Paid`;
+                milkBalanceValue.className = 'text-sm font-extrabold text-emerald-600';
+            }
+
+            // Combined Grand Total
+            grandTotalAmountEl.textContent = grandTotal.toLocaleString('en-IN');
+            if (netDiff >= 0) {
+                grandBalanceBadge.textContent = `Net Due: ₹${netDiff.toLocaleString('en-IN')}`;
+                grandBalanceBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            } else {
+                grandBalanceBadge.textContent = `Advance Credit: ₹${Math.abs(netDiff).toLocaleString('en-IN')}`;
+                grandBalanceBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+            }
+        }
+
+        function updateEntryValue(dayStr, field, newVal) {
+            const cleanVal = Math.max(0, Number(newVal) || 0);
+            if (!ledgerState.entries[dayStr]) {
+                ledgerState.entries[dayStr] = { water: 0, milk: 0, note: '' };
+            }
+            ledgerState.entries[dayStr][field] = cleanVal;
+
+            if (ledgerState.entries[dayStr].water === 0 && ledgerState.entries[dayStr].milk === 0 && !ledgerState.entries[dayStr].note) {
+                delete ledgerState.entries[dayStr];
+            }
+
+            renderTodayQuickCard();
+            recalculateTotals();
+            saveLedgerData();
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        // Today Quick-Log Manual Inputs, Steppers & Presets
+        function getQuickTargetDay() {
+            return (currentMonth === getTodayMonthStr()) ? String(new Date().getDate()) : "1";
+        }
+
+        todayWaterInput.addEventListener('input', (e) => {
+            const day = getQuickTargetDay();
+            updateEntryValue(day, 'water', e.target.value);
+            renderWeeklyList();
+        });
+
+        todayMilkInput.addEventListener('input', (e) => {
+            const day = getQuickTargetDay();
+            updateEntryValue(day, 'milk', e.target.value);
+            renderWeeklyList();
+        });
+
+        todayWaterMinus.addEventListener('click', () => {
+            const day = getQuickTargetDay();
+            const cur = ledgerState.entries[day]?.water || 0;
+            updateEntryValue(day, 'water', Math.max(0, cur - 1));
+            renderWeeklyList();
+        });
+
+        todayWaterPlus.addEventListener('click', () => {
+            const day = getQuickTargetDay();
+            const cur = ledgerState.entries[day]?.water || 0;
+            updateEntryValue(day, 'water', cur + 1);
+            renderWeeklyList();
+        });
+
+        todayMilkMinus.addEventListener('click', () => {
+            const day = getQuickTargetDay();
+            const cur = ledgerState.entries[day]?.milk || 0;
+            updateEntryValue(day, 'milk', Math.max(0, +(cur - 0.5).toFixed(2)));
+            renderWeeklyList();
+        });
+
+        todayMilkPlus.addEventListener('click', () => {
+            const day = getQuickTargetDay();
+            const cur = ledgerState.entries[day]?.milk || 0;
+            updateEntryValue(day, 'milk', +(cur + 0.5).toFixed(2));
+            renderWeeklyList();
+        });
+
+        document.querySelectorAll('[data-quick-water]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const day = getQuickTargetDay();
+                updateEntryValue(day, 'water', Number(btn.dataset.quickWater));
+                renderWeeklyList();
+                showToast(`Today's water set to ${btn.dataset.quickWater} can(s)`);
+            });
+        });
+
+        document.querySelectorAll('[data-quick-milk]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const day = getQuickTargetDay();
+                updateEntryValue(day, 'milk', Number(btn.dataset.quickMilk));
+                renderWeeklyList();
+                showToast(`Today's milk set to ${btn.dataset.quickMilk} L`);
+            });
+        });
+
+        // Jump to Today Button
+        jumpToTodayBtn.addEventListener('click', () => {
+            const todayYM = getTodayMonthStr();
+            selectedWeekIndex = getDefaultWeekForMonth(todayYM);
+            if (currentMonth !== todayYM) {
+                loadMonthData(todayYM);
+            } else {
+                renderAll();
+            }
+            showToast("Jumped to today's week!");
+        });
+
+        // Week Navigation Buttons
+        prevWeekBtn.addEventListener('click', () => {
+            if (selectedWeekIndex > 0) {
+                selectedWeekIndex--;
+                renderWeeklyList();
+            }
+        });
+
+        nextWeekBtn.addEventListener('click', () => {
+            const totalWeeks = Math.ceil(getDaysInMonth(currentMonth) / 7);
+            if (selectedWeekIndex < totalWeeks - 1) {
+                selectedWeekIndex++;
+                renderWeeklyList();
+            }
+        });
+
+        // Weekly Row Direct Input & Stepper Buttons
+        weeklyDaysList.addEventListener('input', (e) => {
+            if (e.target.classList.contains('week-qty-input')) {
+                const day = e.target.dataset.day;
+                updateEntryValue(day, activeCategoryTab, e.target.value);
+            }
+        });
+
+        weeklyDaysList.addEventListener('click', (e) => {
+            const stepBtn = e.target.closest('.step-btn');
+            if (stepBtn) {
+                const day = stepBtn.dataset.day;
+                const delta = Number(stepBtn.dataset.delta);
+                const cur = ledgerState.entries[day]?.[activeCategoryTab] || 0;
+                const nextVal = Math.max(0, +(cur + delta).toFixed(2));
+                updateEntryValue(day, activeCategoryTab, nextVal);
+                renderWeeklyList();
+                return;
+            }
+
+            const noteBtn = e.target.closest('[data-note-day]');
+            if (noteBtn) {
+                activeNoteDay = noteBtn.dataset.noteDay;
+                const shortMonth = getShortMonthName(currentMonth);
+                noteModalTitle.textContent = `Note for ${activeNoteDay} ${shortMonth}`;
+                dailyNoteInput.value = ledgerState.entries[activeNoteDay]?.note || '';
+                noteModal.classList.remove('hidden');
+                dailyNoteInput.focus();
+            }
+        });
+
+        // Rates & Individual Paid/Advance Inputs
+        waterPriceInput.addEventListener('input', (e) => {
+            ledgerState.waterPrice = Math.max(0, Number(e.target.value) || 0);
+            recalculateTotals();
+            saveLedgerData();
+        });
+
+        milkPriceInput.addEventListener('input', (e) => {
+            ledgerState.milkPrice = Math.max(0, Number(e.target.value) || 0);
+            recalculateTotals();
+            saveLedgerData();
+        });
+
+        waterPaidInput.addEventListener('input', (e) => {
+            ledgerState.waterPaid = Math.max(0, Number(e.target.value) || 0);
+            recalculateTotals();
+            saveLedgerData();
+        });
+
+        milkPaidInput.addEventListener('input', (e) => {
+            ledgerState.milkPaid = Math.max(0, Number(e.target.value) || 0);
+            recalculateTotals();
+            saveLedgerData();
+        });
+
+        // Month Navigation
+        monthPicker.addEventListener('change', (e) => {
+            if (e.target.value) {
+                selectedWeekIndex = getDefaultWeekForMonth(e.target.value);
+                loadMonthData(e.target.value);
+            }
+        });
+
+        prevMonthBtn.addEventListener('click', () => {
+            const [y, m] = currentMonth.split('-').map(Number);
+            const prev = new Date(y, m - 2, 1);
+            const ym = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`;
+            selectedWeekIndex = getDefaultWeekForMonth(ym);
+            loadMonthData(ym);
+        });
+
+        nextMonthBtn.addEventListener('click', () => {
+            const [y, m] = currentMonth.split('-').map(Number);
+            const next = new Date(y, m, 1);
+            const ym = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
+            selectedWeekIndex = getDefaultWeekForMonth(ym);
+            loadMonthData(ym);
+        });
+
+        // Daily Note Modal
+        closeNoteModalBtn.addEventListener('click', () => noteModal.classList.add('hidden'));
+        document.querySelectorAll('[data-quick-note]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                dailyNoteInput.value = btn.dataset.quickNote;
+            });
+        });
+
+        saveNoteBtn.addEventListener('click', () => {
+            if (!activeNoteDay) return;
+            if (!ledgerState.entries[activeNoteDay]) {
+                ledgerState.entries[activeNoteDay] = { water: 0, milk: 0, note: '' };
+            }
+            ledgerState.entries[activeNoteDay].note = dailyNoteInput.value.trim();
+            if (ledgerState.entries[activeNoteDay].water === 0 && ledgerState.entries[activeNoteDay].milk === 0 && !ledgerState.entries[activeNoteDay].note) {
+                delete ledgerState.entries[activeNoteDay];
+            }
+            noteModal.classList.add('hidden');
+            renderWeeklyList();
+            saveLedgerData();
+            showToast("Note saved!");
+        });
+
+        clearNoteBtn.addEventListener('click', () => {
+            dailyNoteInput.value = '';
+            saveNoteBtn.click();
+        });
+
+        // Auto-Fill Milk Modal
+        openAutoFillBtn.addEventListener('click', () => autoFillModal.classList.remove('hidden'));
+        closeAutoFillBtn.addEventListener('click', () => autoFillModal.classList.add('hidden'));
+        cancelAutoFillBtn.addEventListener('click', () => autoFillModal.classList.add('hidden'));
+
+        document.querySelectorAll('[data-preset-milk]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                autoFillLitersInput.value = btn.dataset.presetMilk;
+            });
+        });
+
+        confirmAutoFillBtn.addEventListener('click', () => {
+            const liters = Math.max(0, Number(autoFillLitersInput.value) || 0);
+            if (liters <= 0) {
+                showToast("Enter a milk quantity greater than 0", true);
+                return;
+            }
+            const daysCount = getDaysInMonth(currentMonth);
+            const [y, m] = currentMonth.split('-').map(Number);
+            const now = new Date();
+            const isCurMonth = now.getFullYear() === y && (now.getMonth() + 1) === m;
+            const maxDay = isCurMonth ? now.getDate() : daysCount;
+
+            let filledCount = 0;
+            for (let d = 1; d <= maxDay; d++) {
+                const ds = String(d);
+                const curMilk = ledgerState.entries[ds]?.milk || 0;
+                if (curMilk === 0) {
+                    if (!ledgerState.entries[ds]) {
+                        ledgerState.entries[ds] = { water: 0, milk: 0, note: '' };
+                    }
+                    ledgerState.entries[ds].milk = liters;
+                    filledCount++;
+                }
+            }
+
+            autoFillModal.classList.add('hidden');
+            renderAll();
+            saveLedgerData();
+            showToast(`Filled ${formatDisplayNum(liters)}L milk for ${filledCount} day(s)!`);
+        });
+
+        // Profile Modal & Custom Name
+        openProfileBtn.addEventListener('click', () => profileModal.classList.remove('hidden'));
+        closeProfileBtn.addEventListener('click', () => profileModal.classList.add('hidden'));
+
+        saveDisplayNameBtn.addEventListener('click', async () => {
+            const newName = displayNameInput.value.trim();
+            ledgerState.customName = newName;
+            if (currentUser && !currentUser.isAnonymous && newName) {
+                try {
+                    await updateProfile(currentUser, { displayName: newName });
+                } catch (e) {}
+            }
+            updateWelcomeBanner();
+            saveLedgerData();
+            showToast("Welcome name updated!");
+        });
+
+        saveVendorsBtn.addEventListener('click', () => {
+            const uidKey = currentUser?.uid || 'guest';
+            localStorage.setItem(`essentials_wphone_${uidKey}`, waterVendorPhone.value.trim());
+            localStorage.setItem(`essentials_mphone_${uidKey}`, milkVendorPhone.value.trim());
+            showToast("Vendor WhatsApp numbers saved!");
+        });
+
+        // Quick Settle Buttons
+        settleWaterBtn.addEventListener('click', () => {
+            let totalWater = 0;
+            Object.values(ledgerState.entries).forEach(e => totalWater += Number(e.water) || 0);
+            const fullBill = Math.round(totalWater * (Number(ledgerState.waterPrice) || 0));
+            ledgerState.waterPaid = fullBill;
+            waterPaidInput.value = fullBill;
+            recalculateTotals();
+            saveLedgerData();
+            showToast(`Water bill marked paid (₹${fullBill})`);
+        });
+
+        settleMilkBtn.addEventListener('click', () => {
+            let totalMilk = 0;
+            Object.values(ledgerState.entries).forEach(e => totalMilk += Number(e.milk) || 0);
+            const fullBill = Math.round(totalMilk * (Number(ledgerState.milkPrice) || 0));
+            ledgerState.milkPaid = fullBill;
+            milkPaidInput.value = fullBill;
+            recalculateTotals();
+            saveLedgerData();
+            showToast(`Milk bill marked paid (₹${fullBill})`);
+        });
+
+        // Individual Vendor WhatsApp Share Buttons
+        function formatPhoneForWa(rawPhone) {
+            const digits = (rawPhone || '').replace(/\D/g, '');
+            if (!digits) return '';
+            return digits.length === 10 ? `91${digits}` : digits;
+        }
+
+        sendWaterWaBtn.addEventListener('click', () => {
+            const monthTitle = getMonthDisplayName(currentMonth);
+            const wPrice = Number(ledgerState.waterPrice) || 0;
+            const wPaid = Number(ledgerState.waterPaid) || 0;
+            let totalWater = 0;
+            Object.values(ledgerState.entries).forEach(e => totalWater += Number(e.water) || 0);
+            const wBill = Math.round(totalWater * wPrice);
+            const wDue = wBill - wPaid;
+
+            const msg = `*Water Cans Bill — ${monthTitle}*\n` +
+                `💧 Total Cans: *${formatDisplayNum(totalWater)} cans*\n` +
+                `Rate: ₹${wPrice}/can\n` +
+                `Total Amount: *₹${wBill}*\n` +
+                `Paid / Advance: ₹${wPaid}\n` +
+                `*${wDue >= 0 ? `Balance Due: ₹${wDue}` : `Advance Credit: ₹${Math.abs(wDue)}`}*`;
+
+            const phone = formatPhoneForWa(waterVendorPhone.value);
+            const waUrl = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank');
+        });
+
+        sendMilkWaBtn.addEventListener('click', () => {
+            const monthTitle = getMonthDisplayName(currentMonth);
+            const mPrice = Number(ledgerState.milkPrice) || 0;
+            const mPaid = Number(ledgerState.milkPaid) || 0;
+            let totalMilk = 0;
+            Object.values(ledgerState.entries).forEach(e => totalMilk += Number(e.milk) || 0);
+            const mBill = Math.round(totalMilk * mPrice);
+            const mDue = mBill - mPaid;
+
+            const msg = `*Milk Delivery Bill — ${monthTitle}*\n` +
+                `🥛 Total Milk: *${formatDisplayNum(totalMilk)} Liters*\n` +
+                `Rate: ₹${mPrice}/L\n` +
+                `Total Amount: *₹${mBill}*\n` +
+                `Paid / Advance: ₹${mPaid}\n` +
+                `*${mDue >= 0 ? `Balance Due: ₹${mDue}` : `Advance Credit: ₹${Math.abs(mDue)}`}*`;
+
+            const phone = formatPhoneForWa(milkVendorPhone.value);
+            const waUrl = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank');
+        });
+
+        exportBackupBtn.addEventListener('click', () => {
+            const backupPayload = {
+                exportedAt: new Date().toISOString(),
+                month: currentMonth,
+                ledger: ledgerState
+            };
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `essentials-ledger-${currentMonth}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Backup file downloaded!");
+        });
+
+        resetMonthBtn.addEventListener('click', () => {
+            ledgerState.entries = {};
+            ledgerState.waterPaid = 0;
+            ledgerState.milkPaid = 0;
+            syncInputsFromState();
+            renderAll();
+            saveLedgerData();
+            profileModal.classList.add('hidden');
+            showToast("Month entries cleared!");
+        });
+
+        // Build Itemized Bill Text for WhatsApp & Copy
+        function generateBillText() {
+            const monthTitle = getMonthDisplayName(currentMonth);
+            const wPrice = Number(ledgerState.waterPrice) || 0;
+            const mPrice = Number(ledgerState.milkPrice) || 0;
+            const wPaid = Number(ledgerState.waterPaid) || 0;
+            const mPaid = Number(ledgerState.milkPaid) || 0;
+
+            let totalWater = 0;
+            let totalMilk = 0;
+            const notesList = [];
+
+            Object.keys(ledgerState.entries).sort((a, b) => Number(a) - Number(b)).forEach(day => {
+                const e = ledgerState.entries[day];
+                totalWater += Number(e.water) || 0;
+                totalMilk += Number(e.milk) || 0;
+                if (e.note) notesList.push(`• ${day} ${getShortMonthName(currentMonth)}: ${e.note}`);
+            });
+
+            const wBill = Math.round(totalWater * wPrice);
+            const mBill = Math.round(totalMilk * mPrice);
+            const gTotal = wBill + mBill;
+            const wDue = wBill - wPaid;
+            const mDue = mBill - mPaid;
+            const netDue = gTotal - (wPaid + mPaid);
+
+            let text = `*Daily Essentials Bill — ${monthTitle}*\n` +
+                `--------------------------------\n` +
+                `💧 *Water Cans:* ${formatDisplayNum(totalWater)} cans × ₹${wPrice} = *₹${wBill}*\n` +
+                `   Paid/Adv: ₹${wPaid} | ${wDue >= 0 ? `Due: *₹${wDue}*` : `Credit: *₹${Math.abs(wDue)}*`}\n\n` +
+                `🥛 *Milk:* ${formatDisplayNum(totalMilk)} L × ₹${mPrice} = *₹${mBill}*\n` +
+                `   Paid/Adv: ₹${mPaid} | ${mDue >= 0 ? `Due: *₹${mDue}*` : `Credit: *₹${Math.abs(mDue)}*`}\n` +
+                `--------------------------------\n` +
+                `*Combined Total: ₹${gTotal}*\n` +
+                `*${netDue >= 0 ? `Net Balance Due: ₹${netDue}` : `Net Advance Credit: ₹${Math.abs(netDue)}`}*`;
+
+            if (notesList.length > 0) {
+                text += `\n\n*Notes:*\n` + notesList.join('\n');
+            }
+            return text;
+        }
+
+        whatsappShareBtn.addEventListener('click', () => {
+            const billText = generateBillText();
+            const waUrl = `https://wa.me/?text=${encodeURIComponent(billText)}`;
+            window.open(waUrl, '_blank');
+        });
+
+        copySummaryBtn.addEventListener('click', async () => {
+            const billText = generateBillText().replace(/\*/g, '');
+            try {
+                await navigator.clipboard.writeText(billText);
+                showToast("Bill summary copied!");
+            } catch (e) {
+                showToast("Could not copy automatically", true);
+            }
+        });
+    </script>
+</body>
+</html>
